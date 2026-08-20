@@ -217,7 +217,37 @@ Adapter 负责把 Anima 的结构化动作转成真实设备协议。
 
 ## 快速开始 quick start
 
-### 环境要求
+### Docker Compose 一键部署（推荐）
+
+只需安装 Docker Desktop，或安装带 Compose 插件的 Docker Engine。
+
+```bash
+git clone https://github.com/Fullive-AI/Anima.git
+cd Anima
+docker compose up -d --build --wait
+```
+
+容器启动本身不要求 API Key。启动后可以在 Dashboard 设置页配置 OpenAI-compatible LLM；也可以在执行 Compose 前将 `.env.example` 复制为 `.env` 并填写配置。
+
+启动后访问：
+
+```text
+Dashboard: http://localhost:3000
+Backend API: http://localhost:8080
+Swagger: http://localhost:8080/docs
+```
+
+常用维护命令：
+
+```bash
+docker compose ps          # 查看服务健康状态
+docker compose logs -f     # 持续查看日志
+docker compose down        # 停止服务，已持久化的数据会保留
+```
+
+Compose 会构建 Dashboard 和包含 MIoT 支持的后端、启动 Mosquitto，并将运行数据持久化到 `data/`、自定义 Skills 持久化到 `skills/`。
+
+### 本地开发环境要求
 
 - Node.js >= 18
 - pnpm >= 8
@@ -227,10 +257,10 @@ Adapter 负责把 Anima 的结构化动作转成真实设备协议。
 `pnpm install` 会通过 `uv sync` 安装 Python 依赖。
 要控制 MIoT 设备，请执行 uv sync --extra dev --extra miot --python 3.13，或把 postinstall 改成包含 miot
 
-### 安装并运行
+### 本地开发安装并运行
 
 ```bash
-git clone https://github.com/fulai-tech/Anima.git
+git clone https://github.com/Fullive-AI/Anima.git
 cd Anima
 pnpm install
 pnpm dev
@@ -275,6 +305,8 @@ Anima 使用 OpenAI-compatible API，因此可以接入 OpenAI、DeepSeek、豆�
 
 | 命令 | 说明 |
 |---|---|
+| `docker compose up -d --build --wait` | 构建并启动完整 Docker 部署 |
+| `docker compose down` | 停止 Docker 部署 |
 | `pnpm install` | 安装前端和后端依赖 |
 | `pnpm dev` | 同时启动 Dashboard、Backend 和本地 broker |
 | `pnpm dev:frontend` | 仅启动前端 |

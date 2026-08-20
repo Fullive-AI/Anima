@@ -70,7 +70,7 @@ class Anima:
         self._brain_cycle_lock = asyncio.Lock()
         self._brain_cycle_pending = False
         self._brain_cycle_task: asyncio.Task[None] | None = None
-        self._last_sensor_brain_cycle_request_at = 0.0
+        self._last_sensor_brain_cycle_request_at: float | None = None
         self._sensor_brain_cycle_min_interval_seconds = 55.0
 
         # Adapters
@@ -277,7 +277,8 @@ class Anima:
         if task is not None and not task.done():
             return
         now = time.monotonic()
-        if now - self._last_sensor_brain_cycle_request_at < self._sensor_brain_cycle_min_interval_seconds:
+        last_request_at = self._last_sensor_brain_cycle_request_at
+        if last_request_at is not None and now - last_request_at < self._sensor_brain_cycle_min_interval_seconds:
             return
         self._last_sensor_brain_cycle_request_at = now
         self._request_brain_cycle()
@@ -356,7 +357,7 @@ class Anima:
         if not hasattr(self, "_brain_cycle_task"):
             self._brain_cycle_task = None
         if not hasattr(self, "_last_sensor_brain_cycle_request_at"):
-            self._last_sensor_brain_cycle_request_at = 0.0
+            self._last_sensor_brain_cycle_request_at = None
         if not hasattr(self, "_sensor_brain_cycle_min_interval_seconds"):
             self._sensor_brain_cycle_min_interval_seconds = 55.0
 

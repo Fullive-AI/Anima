@@ -36,7 +36,10 @@ class TestMain:
         assert anima.scheduler.jobs["learn_preferences"].interval_seconds == 300
         assert anima.scheduler.jobs["brain_tick"].interval_seconds == 60
 
-    async def test_sensor_update_triggers_brain_cycle_without_rules(self):
+    async def test_sensor_update_triggers_brain_cycle_without_rules(self, monkeypatch):
+        # A freshly booted Linux runner can have a monotonic clock below the
+        # debounce interval. The first sensor update must never be throttled.
+        monkeypatch.setattr("core.main.time.monotonic", lambda: 1.0)
         anima = Anima.__new__(Anima)
         device = Device(
             device_id="hum_01",

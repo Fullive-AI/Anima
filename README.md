@@ -215,7 +215,37 @@ Note: ordinary MIoT command execution still depends on the device's currently re
 
 ## Quick Start
 
-### Requirements
+### Docker Compose (recommended)
+
+The only requirement is Docker Desktop, or Docker Engine with the Compose plugin.
+
+```bash
+git clone https://github.com/Fullive-AI/Anima.git
+cd Anima
+docker compose up -d --build --wait
+```
+
+No API key is required for the containers to start. Configure an OpenAI-compatible LLM from the Dashboard settings page after startup, or copy `.env.example` to `.env` before running Compose.
+
+After startup, open:
+
+```text
+Dashboard: http://localhost:3000
+Backend API: http://localhost:8080
+Swagger: http://localhost:8080/docs
+```
+
+Useful operations:
+
+```bash
+docker compose ps          # Check service health
+docker compose logs -f     # Follow logs
+docker compose down        # Stop the deployment; persisted data is retained
+```
+
+The Compose deployment builds the Dashboard and MIoT-enabled backend, starts Mosquitto, and persists runtime data under `data/` and custom skills under `skills/`.
+
+### Local Development Requirements
 
 - Node.js >= 18
 - pnpm >= 8
@@ -225,10 +255,10 @@ Note: ordinary MIoT command execution still depends on the device's currently re
 `pnpm install` installs Python dependencies through `uv sync`.
 To control MIoT devices, run `uv sync --extra dev --extra miot --python 3.13`, or change `postinstall` to include `miot`.
 
-### Install and Run
+### Install and Run for Development
 
 ```bash
-git clone https://github.com/fulai-tech/Anima.git
+git clone https://github.com/Fullive-AI/Anima.git
 cd Anima
 pnpm install
 pnpm dev
@@ -273,6 +303,8 @@ If you already know a device IP and token, you can also add a MIoT device manual
 
 | Command | Description |
 |---|---|
+| `docker compose up -d --build --wait` | Build and start the complete deployment |
+| `docker compose down` | Stop the Docker deployment |
 | `pnpm install` | Install frontend and backend dependencies |
 | `pnpm dev` | Start Dashboard, Backend, and local broker together |
 | `pnpm dev:frontend` | Start only the frontend |
