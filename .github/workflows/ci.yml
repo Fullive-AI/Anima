@@ -56,3 +56,29 @@ jobs:
 
       - name: Build frontend
         run: pnpm --filter dashboard build
+
+  docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build and start Docker deployment
+        run: docker compose up --detach --build --wait --wait-timeout 180
+
+      - name: Verify Dashboard and API
+        run: |
+          curl --fail --retry 5 --retry-delay 2 http://127.0.0.1:3000/
+          curl --fail --retry 5 --retry-delay 2 http://127.0.0.1:3000/health
+          curl --fail --retry 5 --retry-delay 2 http://127.0.0.1:8080/health
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop Docker deployment
+        if: always()
+        run: docker compose down --volumes
